@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kenaikan Kelas - Admin Data Siswa SMK Maestro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', '"Inter"', "sans-serif"] },
+        colors: { emeraldAdmin: { 50: "#F4F8F5", 100: "#E8F5E9", 200: "#C8E6C9", 500: "#4CAF50", 600: "#2E7D32", 700: "#1B5E20", 800: "#144a18" } }
+      }
+    }
+  };
+</script>
+<style>.nav-link.active { background: #E8F5E9; color: #1B5E20; font-weight: 700; }</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen w-full flex">
+<div id="sidebar-slot"></div>
+<div class="flex-1 flex flex-col min-w-0 min-h-screen">
+  <div id="topbar-slot"></div>
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+    <section id="tab-promote" class="w-full max-w-3xl mx-auto space-y-4">
+      <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex items-start gap-3">
+        <i data-lucide="trending-up" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+        <p class="text-xs text-blue-800 leading-relaxed">Gunakan fitur ini untuk menaikkan tingkat kelas siswa secara massal. Centang jika <strong>tidak naik kelas</strong>.</p>
+      </div>
+
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-5">
+        <h2 class="font-bold text-slate-800 text-base">Proses Kenaikan Kelas Massal</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Dari Tingkat Asal</label>
+            <select id="promote-from-kelas" onchange="renderPromoteChecklist()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="X">Kelas X ➔ Naik ke Kelas XI</option>
+              <option value="XI">Kelas XI ➔ Naik ke Kelas XII</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Jurusan</label>
+            <select id="promote-jurusan" onchange="renderPromoteChecklist()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="Semua Jurusan">Semua Jurusan</option>
+              <option value="Manejemen Perkantoran">Manejemen Perkantoran</option>
+              <option value="Akutansi">Akutansi</option>
+              <option value="Teknik komputer dan jaringan">Teknik komputer dan jaringan</option>
+              <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
+              <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
+              <option value="Farmasi">Farmasi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="block text-xs font-bold text-slate-700">Daftar Siswa (Centang jika <span class="text-red-600">TIDAK NAIK KELAS</span>):</label>
+            <span id="promote-list-count" class="text-[11px] text-slate-400 font-medium">0 siswa tersedia</span>
+          </div>
+          <div class="relative w-full">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input type="text" id="promote-search-input" oninput="renderPromoteChecklist()" placeholder="Cari nama atau NIS siswa..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <div id="promote-students-checklist" class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50/50"></div>
+        </div>
+
+        <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 text-center space-y-1">
+          <p class="text-xs font-medium text-blue-600">Jumlah Siswa yang Akan Naik Kelas</p>
+          <p id="promote-count-display" class="text-3xl font-extrabold text-blue-600">0</p>
+          <p id="promote-label-display" class="text-xs text-slate-600">Siswa siap dinaikkan tingkat</p>
+        </div>
+
+        <button id="btn-execute-promote" onclick="executePromoteStudents()" disabled class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+          <i data-lucide="check-check" class="w-4 h-4"></i> Proses Kenaikan Kelas Sekarang
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL KONFIRMASI -->
+<div id="action-confirm-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+    <div class="flex items-center gap-3 text-blue-600">
+      <div id="action-confirm-icon-wrap" class="bg-blue-100 p-2.5 rounded-2xl"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
+      <h3 id="action-confirm-title" class="font-bold text-lg">Konfirmasi</h3>
+    </div>
+    <p id="action-confirm-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+    <div id="action-confirm-input-wrap" class="hidden">
+      <input type="text" id="action-confirm-input" oninput="validateActionPhrase()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm uppercase" />
+    </div>
+    <div class="flex gap-2.5 pt-2">
+      <button type="button" onclick="closeActionConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl cursor-pointer">Batal</button>
+      <button type="button" id="action-confirm-btn" onclick="executeActionConfirm()" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl cursor-pointer">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 right-6 z-[120] bg-emeraldAdmin-700 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all">
+  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i><span id="toast-message">Berhasil!</span>
+</div>
+
+<script src="shared.js"></script>
+<script>
+function getTargetPromoteStudents() {
+  const fromKelas = document.getElementById("promote-from-kelas").value;
+  const targetJurusan = document.getElementById("promote-jurusan").value;
+  return students.filter(s => s.kelas === fromKelas && (targetJurusan === "Semua Jurusan" || s.jurusan.toLowerCase() === targetJurusan.toLowerCase()));
+}
+
+function renderPromoteChecklist() {
+  const matched = getTargetPromoteStudents();
+  const q = document.getElementById("promote-search-input").value.trim().toLowerCase();
+  const displayed = matched.filter(s => s.nama.toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q));
+  const box = document.getElementById("promote-students-checklist");
+  document.getElementById("promote-list-count").innerText = `${matched.length} siswa tersedia`;
+
+  if (matched.length === 0) box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada siswa pada filter kelas/jurusan ini.</p>`;
+  else if (displayed.length === 0) box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Siswa tidak ditemukan.</p>`;
+  else {
+    box.innerHTML = displayed.map(s => {
+      const prev = document.getElementById(`chk-promote-${s.id}`);
+      const chk = prev ? prev.checked : false;
+      return `<label class="flex items-center justify-between p-2 bg-white rounded-xl border border-slate-200/85 hover:bg-slate-50 transition cursor-pointer">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <input type="checkbox" id="chk-promote-${s.id}" value="${s.id}" ${chk ? "checked" : ""} onchange="updatePromoteSummary()" class="promote-not-pass-checkbox w-4 h-4 accent-red-600 rounded cursor-pointer" />
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${escHtml(s.nama)} <span class="text-[10px] text-slate-400 font-normal">(NIS: ${escHtml(s.id)})</span></p>
+            <p class="text-[11px] text-slate-500">${escHtml(s.jurusan)} • Rombel ${escHtml(s.subkelas || "1")}</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-md shrink-0">Centang Jika Tidak Naik</span>
+      </label>`;
+    }).join("");
+  }
+  updatePromoteSummary();
+}
+
+function updatePromoteSummary() {
+  const totalMatched = getTargetPromoteStudents().length;
+  const notPassCount = document.querySelectorAll(".promote-not-pass-checkbox:checked").length;
+  const willPassCount = Math.max(0, totalMatched - notPassCount);
+  const fromKelas = document.getElementById("promote-from-kelas").value;
+  const targetJurusan = document.getElementById("promote-jurusan").value;
+  const nextKelas = fromKelas === "X" ? "XI" : "XII";
+
+  document.getElementById("promote-count-display").innerText = willPassCount;
+  document.getElementById("promote-label-display").innerText = `Dari ${totalMatched} siswa Kelas ${fromKelas} (${targetJurusan}), ${willPassCount} siswa naik ke ${nextKelas}, ${notPassCount} siswa tidak naik kelas.`;
+  document.getElementById("btn-execute-promote").disabled = totalMatched === 0;
+}
+
+function executePromoteStudents() {
+  const fromKelas = document.getElementById("promote-from-kelas").value;
+  const targetJurusan = document.getElementById("promote-jurusan").value;
+  const nextKelas = fromKelas === "X" ? "XI" : "XII";
+  const matched = getTargetPromoteStudents();
+  if (matched.length === 0) return;
+
+  const notPassIds = Array.from(document.querySelectorAll(".promote-not-pass-checkbox:checked")).map(cb => cb.value);
+  const willPassCount = matched.length - notPassIds.length;
+
+  openActionConfirmModal(
+    "Konfirmasi Kenaikan Kelas",
+    `Yakin ingin memproses kenaikan kelas? ${willPassCount} siswa akan naik ke Kelas ${nextKelas} dan ${notPassIds.length} siswa tetap di Kelas ${fromKelas}.`,
+    async function () {
+      const today = getTodayISO();
+      for (const s of matched) {
+        const isStay = notPassIds.includes(String(s.id));
+        const kelasTujuan = isStay ? fromKelas : nextKelas;
+        const statusLog = isStay ? "TINGGAL KELAS" : "NAIK KELAS";
+
+        // 1. Catat ke tabel Kenaikan_Kelas
+        await apiPost(API_URLS.KENAIKAN_KELAS, {
+          action: "create",
+          data: {
+            TANGGAL_PROSES: today,
+            NIS: s.id,
+            NAMA_SISWA: s.nama,
+            JURUSAN: s.jurusan,
+            KELAS_ASAL: fromKelas,
+            KELAS_TUJUAN: kelasTujuan,
+            STATUS: statusLog
+          }
+        });
+
+        // 2. Update kelas siswa di tabel Data_Siswa jika naik
+        if (!isStay) {
+          s.kelas = nextKelas;
+          await apiPost(API_URLS.DATA_SISWA, { action: "update", id: s.id, data: { KELAS: nextKelas } });
+        }
+      }
+
+      saveToStorage();
+      renderPromoteChecklist();
+      addHistoryLog("KENAIKAN KELAS", `Memproses kenaikan Kelas ${fromKelas} ke ${nextKelas} (${willPassCount} siswa naik)`);
+      showToast(`Berhasil memproses kenaikan kelas (${willPassCount} siswa naik)!`);
+    },
+    false
+  );
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  renderAppShell("kenaikan-kelas", "Kenaikan Kelas Massal", "Data Siswa › Proses kenaikan tingkat siswa");
+  loadFromStorage();
+  updateTopbarTotal();
+  renderPromoteChecklist();
+  lucide.createIcons();
+  await syncAllFromSheets();
+  updateTopbarTotal();
+  renderPromoteChecklist();
+});
+</script>
+</body>
+</html>

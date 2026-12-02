@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hapus Siswa Personal - Admin Data Siswa SMK Maestro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', '"Inter"', "sans-serif"] },
+        colors: { emeraldAdmin: { 50: "#F4F8F5", 100: "#E8F5E9", 200: "#C8E6C9", 500: "#4CAF50", 600: "#2E7D32", 700: "#1B5E20", 800: "#144a18" } }
+      }
+    }
+  };
+</script>
+<style>.nav-link.active { background: #E8F5E9; color: #1B5E20; font-weight: 700; }</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen w-full flex">
+<div id="sidebar-slot"></div>
+<div class="flex-1 flex flex-col min-w-0 min-h-screen">
+  <div id="topbar-slot"></div>
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="mb-6">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Hapus Siswa (Personal)</h1>
+        <p class="text-sm text-slate-500 mt-1">Hapus data satu siswa yang pindah sekolah atau sudah tidak bersekolah di sini.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold text-slate-600">Cari Nama / NIS</label>
+            <input id="f-search" oninput="renderTable()" placeholder="Ketik nama atau NIS..." class="mt-1 w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-red-300" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Tingkat Kelas</label>
+            <select id="f-kelas" onchange="renderTable()" class="mt-1 w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm"></select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Jurusan</label>
+            <select id="f-jurusan" onchange="renderTable()" class="mt-1 w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm"></select>
+          </div>
+        </div>
+        <p id="count-info" class="text-xs text-slate-500 mb-3"></p>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-100">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr><th class="py-3 px-4 text-left">NIS</th><th class="py-3 px-4 text-left">Nama</th><th class="py-3 px-4 text-left">Kelas</th><th class="py-3 px-4 text-right">Aksi</th></tr>
+            </thead>
+            <tbody id="tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+      <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center"><i data-lucide="user-x" class="w-5 h-5"></i></div>
+          <div><h2 class="font-extrabold text-slate-900">Hapus Data Siswa?</h2><p class="text-xs text-slate-500">Tindakan ini tidak bisa dibatalkan.</p></div>
+        </div>
+        <div id="m-info" class="rounded-2xl bg-red-50 border border-red-100 p-4 text-sm mb-4"></div>
+
+        <label class="text-xs font-semibold text-slate-600">Alasan penghapusan</label>
+        <select id="m-alasan" class="mt-1 mb-3 w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+          <option>Pindah sekolah</option>
+          <option>Tidak bersekolah lagi / keluar</option>
+          <option>Data salah / dobel</option>
+          <option>Lainnya</option>
+        </select>
+
+        <label class="flex items-start gap-2 text-xs text-slate-600 mb-4 cursor-pointer">
+          <input id="m-hapus-poin" type="checkbox" checked class="mt-0.5" />
+          <span>Hapus juga catatan poin keterlambatan siswa ini</span>
+        </label>
+
+        <div class="flex gap-2">
+          <button onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-sm cursor-pointer">Batal</button>
+          <button onclick="confirmDelete()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm cursor-pointer">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 right-6 z-[120] bg-emeraldAdmin-700 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all">
+  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i><span id="toast-message">Berhasil!</span>
+</div>
+
+<script src="shared.js"></script>
+<script>
+let targetId = null;
+
+function initFilters() {
+  const kelas = [...new Set(students.map((s) => s.kelas))].sort();
+  const jurusan = [...new Set(students.map((s) => s.jurusan))].sort();
+  document.getElementById("f-kelas").innerHTML = `<option value="">Semua</option>` + kelas.map((k) => `<option>${escHtml(k)}</option>`).join("");
+  document.getElementById("f-jurusan").innerHTML = `<option value="">Semua</option>` + jurusan.map((j) => `<option value="${escHtml(j)}">${escHtml(getJurusanMeta(j).code)}</option>`).join("");
+}
+
+function renderTable() {
+  const q = document.getElementById("f-search").value.trim().toLowerCase();
+  const k = document.getElementById("f-kelas").value;
+  const j = document.getElementById("f-jurusan").value;
+  const rows = students.filter((s) => (!q || String(s.nama).toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q)) && (!k || s.kelas === k) && (!j || s.jurusan === j));
+  document.getElementById("count-info").textContent = `${rows.length} siswa ditemukan`;
+  const shown = rows.slice(0, 100);
+  document.getElementById("tbody").innerHTML = shown.length
+    ? shown.map((s) => `
+      <tr class="hover:bg-slate-50">
+        <td class="py-3 px-4 font-mono text-xs">${escHtml(s.id)}</td>
+        <td class="py-3 px-4 font-semibold">${escHtml(s.nama)}</td>
+        <td class="py-3 px-4 text-slate-600">${escHtml(s.kelas)} ${escHtml(getJurusanMeta(s.jurusan).code)} (${escHtml(s.subkelas || "1")})</td>
+        <td class="py-3 px-4 text-right">
+          <button onclick="openModal('${escHtml(s.id)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Hapus
+          </button>
+        </td>
+      </tr>`).join("")
+    : `<tr><td colspan="4" class="py-10 text-center text-slate-400 text-sm">Tidak ada siswa yang cocok.</td></tr>`;
+  lucide.createIcons();
+}
+
+function openModal(id) {
+  const s = students.find((x) => String(x.id) === String(id));
+  if (!s) return;
+  targetId = s.id;
+  document.getElementById("m-info").innerHTML = `<div class="font-bold text-slate-900">${escHtml(s.nama)}</div><div class="text-slate-600 text-xs mt-1">NIS: ${escHtml(s.id)} • ${escHtml(s.kelas)} ${escHtml(getJurusanMeta(s.jurusan).code)} (${escHtml(s.subkelas || "1")})</div>`;
+  const m = document.getElementById("modal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+}
+
+function closeModal() {
+  const m = document.getElementById("modal");
+  m.classList.add("hidden"); m.classList.remove("flex");
+  targetId = null;
+}
+
+async function confirmDelete() {
+  const idx = students.findIndex((x) => String(x.id) === String(targetId));
+  if (idx === -1) return closeModal();
+  const s = students[idx];
+  const alasan = document.getElementById("m-alasan").value;
+  const hapusPoin = document.getElementById("m-hapus-poin").checked;
+  const kelasTerakhir = `${s.kelas} ${getJurusanMeta(s.jurusan).code} (${s.subkelas || "1"})`;
+
+  // 1. Hapus dari tabel Data_Siswa
+  await apiPost(API_URLS.DATA_SISWA, { action: "delete", id: s.id });
+
+  // 2. Catat log ke tabel Hapus_Personal
+  await apiPost(API_URLS.HAPUS_PERSONAL, {
+    action: "create",
+    data: {
+      ID_HAPUS: "DEL-" + Date.now(),
+      TANGGAL_HAPUS: getTodayISO(),
+      NIS: s.id,
+      NAMA_SISWA: s.nama,
+      KELAS_TERAKHIR: kelasTerakhir,
+      JURUSAN: s.jurusan,
+      ALASAN_HAPUS: alasan
+    }
+  });
+
+  if (hapusPoin) {
+    const toRemoveLogs = lateLogs.filter(l => String(l.nis) === String(s.id));
+    for (const lg of toRemoveLogs) {
+      await apiPost(API_URLS.LOG_PELANGGARAN, { action: "delete", id: lg.id });
+    }
+    lateLogs = lateLogs.filter(l => String(l.nis) !== String(s.id));
+    saveLateLogs();
+  }
+
+  students.splice(idx, 1);
+  saveToStorage();
+  addHistoryLog("HAPUS", `Menghapus siswa ${s.nama} (NIS ${s.id}) — ${alasan}`);
+  closeModal();
+  renderTable();
+  updateTopbarTotal();
+  showToast(`Data "${s.nama}" berhasil dihapus.`);
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  renderAppShell("hapus-personal", "Hapus Siswa (Personal)", "Data Siswa › Hapus satu siswa yang pindah / keluar");
+  loadFromStorage();
+  updateTopbarTotal();
+  initFilters();
+  renderTable();
+  await syncAllFromSheets();
+  updateTopbarTotal();
+  initFilters();
+  renderTable();
+});
+</script>
+</body>
+</html>
