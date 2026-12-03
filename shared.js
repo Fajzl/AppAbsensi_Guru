@@ -37,7 +37,7 @@ let attendanceRecords = [];
 let lateLogs = [];
 
 /* ---------- API HELPER KE GOOGLE APPS SCRIPT ---------- */
-async function apiGet(url, action = "read", id = "") {
+async function apiGet(url, action = "read", id = "https://script.google.com/macros/s/AKfycbye9f_BHouuAAioBjGlnsXNPEusXMKpcGWiHs8IpalpcUQ_lALVJCFut8V8Ez8vuKWWEw/exec") {
   if (!url || url.includes("PASTE_URL")) return null;
   try {
     const query = id ? `?action=${action}&id=${encodeURIComponent(id)}` : `?action=${action}`;
