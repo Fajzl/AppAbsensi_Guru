@@ -6,7 +6,7 @@ const API_URLS = {
   MASTER_JURUSAN: "https://script.google.com/macros/s/AKfycbyRgzi0KHRNRj-9DVqNho6xCiHPyA0IXd7G9EOelYhvRekIzY3xXmm74hmlqa3JEKrn/exec",
   RIWAYAT: "https://script.google.com/macros/s/AKfycbzpTcfPui-f8wqw8IXI3NGMpgersZ1W5LXAK7PCpzwyzEcTKW-P5Vqwdd_K0x0x-Rjv/exec",
   DATA_SISWA: "https://script.google.com/macros/s/AKfycbxKR1eEJTGRWXS3yXbhTl21pVCbCe-7-0802ia8UHpwX44PyuV0TjniuU2pYaK1Nn48/exec",
-  DASHBOARD: "https://script.google.com/macros/s/AKfycbxzZ25xu382hHXL1iwZvCbXbllbtkKJFqdQGcYVEoxrAcGsy7wRyHC-gnWkM1Mv6N51/exec",
+  INDEX: "https://script.google.com/macros/s/AKfycbxzZ25xu382hHXL1iwZvCbXbllbtkKJFqdQGcYVEoxrAcGsy7wRyHC-gnWkM1Mv6N51/exec",
   HAPUS_MASSAL: "https://script.google.com/macros/s/AKfycbw6nUYXRgm0S05kJy2iJsXbJUmwhMTkkD5nixQjUQKo4Ido64RGXcUltP_CvMCmO1El/exec",
   HAPUS_PERSONAL: "https://script.google.com/macros/s/AKfycbysYLIWx7Na7gK6zRIdsLtUvWB6S6VCBVXbhLM1jXa3JfiXzKUUGjgmFbBFMVd55Hqe/exec",
   LOG_PELANGGARAN: "https://script.google.com/macros/s/AKfycbwSgTRlszlJqIp3Hp_kRumgO9KfoZvZ8oQwX0iXld8qfPYe8OLQ78Hw0n_NFfp_NWbC/exec",
