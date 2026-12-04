@@ -1,0 +1,264 @@
+<section id="page-input-data" data-page="input-data" class="page hidden">
+        <!-- TAB 2: INPUT DATA (EXCEL & MANUAL) -->
+        <section id="tab-input" class="w-full space-y-6">
+          <div
+            class="bg-emeraldAdmin-100 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 max-w-md mx-auto"
+          >
+            <button
+              onclick="switchInputSubTab('excel')"
+              id="subtab-btn-excel"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emeraldAdmin-600 text-white shadow-xs flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              Upload Excel
+            </button>
+            <button
+              onclick="switchInputSubTab('manual')"
+              id="subtab-btn-manual"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold text-emeraldAdmin-700 hover:bg-white/60 flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              Input Manual
+            </button>
+          </div>
+
+          <div id="subtab-excel" class="w-full max-w-4xl mx-auto space-y-4">
+            <div
+              class="bg-white p-5 sm:p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-4"
+            >
+              <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div>
+                  <h2 class="font-bold text-slate-800 text-base">
+                    Import File Excel / CSV
+                  </h2>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Unggah data siswa sekaligus dalam jumlah banyak.
+                  </p>
+                </div>
+                <button
+                  onclick="downloadTemplateExcel()"
+                  class="text-xs bg-emeraldAdmin-100 hover:bg-emeraldAdmin-200 text-emeraldAdmin-700 font-semibold px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition shrink-0 cursor-pointer"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Download Template
+                </button>
+              </div>
+
+              <label
+                for="excel-file-input"
+                class="border-2 border-dashed border-emeraldAdmin-500 bg-emeraldAdmin-50 hover:bg-emeraldAdmin-100/70 rounded-2xl p-8 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer transition"
+              >
+                <div
+                  class="bg-emeraldAdmin-600 text-white p-3.5 rounded-2xl mb-3 shadow-xs"
+                >
+                  <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+                </div>
+                <span
+                  id="excel-filename"
+                  class="text-sm font-bold text-emeraldAdmin-700"
+                  >Ketuk atau seret file (.xlsx / .csv) ke sini</span
+                >
+                <span class="text-xs text-slate-500 mt-1"
+                  >Kolom wajib: nis, nama, jk, angkatan, jurusan, kelas</span
+                >
+                <input
+                  type="file"
+                  id="excel-file-input"
+                  accept=".xlsx, .xls, .csv"
+                  class="hidden"
+                  onchange="handleExcelUpload(event)"
+                />
+              </label>
+            </div>
+
+            <div
+              id="excel-preview-container"
+              class="hidden bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 space-y-4"
+            >
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">
+                  Preview Data (<span id="excel-preview-count">0</span> Siswa)
+                </h3>
+                <button
+                  onclick="clearExcelPreview()"
+                  class="text-xs text-red-600 font-medium hover:underline cursor-pointer"
+                >
+                  Batal
+                </button>
+              </div>
+
+              <div
+                id="excel-dup-info"
+                class="hidden text-xs bg-red-50 border border-red-200 rounded-xl p-3"
+              ></div>
+
+              <div
+                class="max-h-72 overflow-x-auto overflow-y-auto border border-slate-200 rounded-xl"
+              >
+                <table class="w-full text-left text-xs whitespace-nowrap">
+                  <thead
+                    class="bg-emeraldAdmin-100 text-emeraldAdmin-700 sticky top-0"
+                  >
+                    <tr>
+                      <th class="p-3">nis</th>
+                      <th class="p-3">nama</th>
+                      <th class="p-3">jk</th>
+                      <th class="p-3">angkatan</th>
+                      <th class="p-3">jurusan</th>
+                      <th class="p-3">kelas</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="excel-preview-body"
+                    class="divide-y divide-slate-100"
+                  ></tbody>
+                </table>
+              </div>
+
+              <button
+                id="btn-save-excel"
+                onclick="saveExcelData()"
+                class="w-full py-3 bg-emeraldAdmin-600 hover:bg-emeraldAdmin-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                Simpan Semua ke Database
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="subtab-manual"
+            class="hidden w-full max-w-3xl mx-auto bg-white p-5 sm:p-6 rounded-2xl shadow-xs border border-slate-200/80"
+          >
+            <h2 class="font-bold text-slate-800 text-base mb-1">
+              Tambah Murid Baru
+            </h2>
+            <p class="text-xs text-slate-500 mb-5">
+              Masukkan data siswa pindahan atau susulan secara satuan.
+            </p>
+
+            <form
+              id="manual-form"
+              onsubmit="handleManualSubmit(event)"
+              class="space-y-4"
+            >
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1"
+                    >NIS</label
+                  >
+                  <input
+                    type="text"
+                    id="input-id"
+                    required
+                    placeholder="Contoh: 0051234567"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emeraldAdmin-600"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1"
+                    >Jenis Kelamin (JK)</label
+                  >
+                  <select
+                    id="input-jk"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emeraldAdmin-600"
+                  >
+                    <option value="L">L (Laki-laki)</option>
+                    <option value="P">P (Perempuan)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >Nama Lengkap</label
+                >
+                <input
+                  type="text"
+                  id="input-nama"
+                  required
+                  placeholder="Masukkan nama lengkap siswa"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emeraldAdmin-600"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1"
+                    >Angkatan</label
+                  >
+                  <input
+                    type="number"
+                    id="input-angkatan"
+                    required
+                    placeholder="2026"
+                    value="2026"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emeraldAdmin-600"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1"
+                    >Tingkat Kelas</label
+                  >
+                  <select
+                    id="input-kelas"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emeraldAdmin-600"
+                  >
+                    <option value="X">X</option>
+                    <option value="XI">XI</option>
+                    <option value="XII">XII</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1"
+                    >Nomor Rombel / Sub-Kelas</label
+                  >
+                  <input
+                    type="text"
+                    id="input-subkelas"
+                    required
+                    placeholder="Contoh: 1"
+                    value="1"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emeraldAdmin-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >Jurusan</label
+                >
+                <select
+                  id="input-jurusan"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emeraldAdmin-600"
+                >
+                  <option value="Manejemen Perkantoran">
+                    Manejemen Perkantoran
+                  </option>
+                  <option value="Akutansi">Akutansi</option>
+                  <option value="Teknik komputer dan jaringan">
+                    Teknik komputer dan jaringan
+                  </option>
+                  <option value="Rekayasa Perangkat Lunak">
+                    Rekayasa Perangkat Lunak
+                  </option>
+                  <option value="Desain Komunikasi Visual">
+                    Desain Komunikasi Visual
+                  </option>
+                  <option value="Farmasi">Farmasi</option>
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full mt-3 py-3 bg-emeraldAdmin-600 hover:bg-emeraldAdmin-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                Simpan Data Siswa
+              </button>
+            </form>
+          </div>
+        </section>
+      </section>

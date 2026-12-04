@@ -1,0 +1,32 @@
+<section id="page-riwayat-aktivitas" data-page="riwayat-aktivitas" class="page hidden">
+        <!-- TAB 5: RIWAYAT AKTIVITAS -->
+        <section
+          id="tab-history"
+          class="w-full max-w-3xl mx-auto space-y-4"
+        >
+          <div
+            class="bg-white p-5 sm:p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-4"
+          >
+            <div
+              class="flex items-center justify-between border-b border-slate-100 pb-3"
+            >
+              <div class="flex items-center gap-2 text-slate-800">
+                <i data-lucide="history" class="w-5 h-5 text-amber-600"></i>
+                <h2 class="font-bold text-base">Riwayat Aktivitas Admin</h2>
+              </div>
+              <button
+                onclick="clearHistory()"
+                class="text-xs bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                <span>Bersihkan Riwayat</span>
+              </button>
+            </div>
+
+            <div
+              id="history-list-container"
+              class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1"
+            ></div>
+          </div>
+        </section>
+      </section>
