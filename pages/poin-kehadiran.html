@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Poin Kehadiran - Admin Data Siswa SMK Maestro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', '"Inter"', "sans-serif"] },
+        colors: { emeraldAdmin: { 50: "#F4F8F5", 100: "#E8F5E9", 200: "#C8E6C9", 500: "#4CAF50", 600: "#2E7D32", 700: "#1B5E20", 800: "#144a18" } }
+      }
+    }
+  };
+</script>
+<style>.nav-link.active { background: #E8F5E9; color: #1B5E20; font-weight: 700; }</style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen w-full flex">
+<div id="sidebar-slot"></div>
+<div class="flex-1 flex flex-col min-w-0 min-h-screen">
+  <div id="topbar-slot"></div>
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+    <section id="tab-kehadiran" class="w-full max-w-6xl mx-auto space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+          <div class="bg-emeraldAdmin-100 text-emeraldAdmin-700 p-3.5 rounded-2xl shrink-0"><i data-lucide="user-check" class="w-6 h-6"></i></div>
+          <div><p class="text-xs text-slate-500 font-medium">Rata-rata Poin</p><p id="att-stat-avg" class="text-2xl font-bold text-emeraldAdmin-700">100</p></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+          <div class="bg-blue-50 text-blue-600 p-3.5 rounded-2xl shrink-0"><i data-lucide="award" class="w-6 h-6"></i></div>
+          <div><p class="text-xs text-slate-500 font-medium">Kehadiran Penuh (≥100)</p><p id="att-stat-full" class="text-2xl font-bold text-blue-700">0</p></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+          <div class="bg-red-50 text-red-600 p-3.5 rounded-2xl shrink-0"><i data-lucide="user-x" class="w-6 h-6"></i></div>
+          <div><p class="text-xs text-slate-500 font-medium">Total Alpa/Bolos</p><p id="att-stat-alpa" class="text-2xl font-bold text-red-600">0</p></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+          <div class="bg-amber-50 text-amber-600 p-3.5 rounded-2xl shrink-0"><i data-lucide="file-text" class="w-6 h-6"></i></div>
+          <div><p class="text-xs text-slate-500 font-medium">Total Sakit/Izin</p><p id="att-stat-sakit-izin" class="text-2xl font-bold text-amber-700">0</p></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6">
+        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 space-y-4 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-slate-800"><i data-lucide="trophy" class="w-5 h-5 text-emerald-600"></i><h3 class="font-bold text-sm">Rekapitulasi Skor Kehadiran Siswa</h3></div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="att-recap-search" oninput="renderAttendanceTab()" placeholder="Cari siswa..." class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            </div>
+          </div>
+          <div class="flex-1 max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+              <thead class="bg-slate-50 sticky top-0 border-b border-slate-200 text-slate-600 uppercase">
+                <tr><th class="p-3">NIS</th><th class="p-3">Nama Siswa</th><th class="p-3">Kelas</th><th class="p-3 text-center">S / I / A</th><th class="p-3 text-center">Skor Kehadiran</th><th class="p-3 text-right">Predikat</th></tr>
+              </thead>
+              <tbody id="att-recap-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-slate-800"><i data-lucide="history" class="w-5 h-5 text-emerald-600"></i><h3 class="font-bold text-sm">Riwayat Log Kehadiran</h3></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="att-log-search" oninput="renderAttendanceTab()" placeholder="Cari log..." class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            </div>
+            <button onclick="openResetAttModal()" class="text-xs bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-semibold px-3 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="trash" class="w-3.5 h-3.5"></i><span>Reset Semua Log</span>
+            </button>
+          </div>
+        </div>
+        <div class="max-h-96 overflow-x-auto overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs whitespace-nowrap">
+            <thead class="bg-slate-50 sticky top-0 border-b border-slate-200 text-slate-600 uppercase">
+              <tr><th class="p-3.5">Tanggal</th><th class="p-3.5">NIS</th><th class="p-3.5">Nama Siswa</th><th class="p-3.5">Kelas</th><th class="p-3.5">Status</th><th class="p-3.5 text-center">Poin</th><th class="p-3.5">Keterangan</th><th class="p-3.5 text-right">Aksi</th></tr>
+            </thead>
+            <tbody id="att-log-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="action-confirm-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+    <div class="flex items-center gap-3 text-red-600">
+      <div id="action-confirm-icon-wrap" class="bg-red-100 p-2.5 rounded-2xl"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
+      <h3 id="action-confirm-title" class="font-bold text-lg">Konfirmasi</h3>
+    </div>
+    <p id="action-confirm-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+    <div id="action-confirm-input-wrap" class="hidden">
+      <label class="block text-xs font-bold text-slate-700 mb-1.5">Ketik <span class="text-red-600">HAPUS</span> di bawah ini:</label>
+      <input type="text" id="action-confirm-input" oninput="validateActionPhrase()" placeholder="Ketik HAPUS" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold tracking-wider uppercase" />
+    </div>
+    <div class="flex gap-2.5 pt-2">
+      <button type="button" onclick="closeActionConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl cursor-pointer">Batal</button>
+      <button type="button" id="action-confirm-btn" onclick="executeActionConfirm()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-xs rounded-xl cursor-pointer">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-6 right-6 z-[120] bg-emeraldAdmin-700 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all">
+  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i><span id="toast-message">Berhasil!</span>
+</div>
+
+<script src="shared.js"></script>
+<script>
+function handleStudentAutocomplete() {
+  const input = document.getElementById("att-student-input");
+  const hidden = document.getElementById("att-student-id-hidden");
+  const dd = document.getElementById("att-student-dropdown");
+  hidden.value = "";
+  const q = input.value.trim().toLowerCase();
+  if (!q) { dd.classList.add("hidden"); return; }
+  const matches = students.filter(s => String(s.nama).toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q)).slice(0, 8);
+  dd.innerHTML = matches.length
+    ? matches.map(s => `<button type="button" onclick="selectAttStudent('${escHtml(s.id)}','${escHtml(s.nama)}')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-xs">
+        <span class="font-bold text-slate-800">${escHtml(s.nama)}</span>
+        <span class="text-slate-400"> • ${escHtml(s.id)} • ${escHtml(s.kelas)} ${escHtml(getJurusanMeta(s.jurusan).code)} (${escHtml(s.subkelas || "1")})</span>
+      </button>`).join("")
+    : `<div class="p-2 text-xs text-slate-400">Siswa tidak ditemukan</div>`;
+  dd.classList.remove("hidden");
+}
+
+function selectAttStudent(id, nama) {
+  document.getElementById("att-student-input").value = `${nama} (${id})`;
+  document.getElementById("att-student-id-hidden").value = id;
+  document.getElementById("att-student-dropdown").classList.add("hidden");
+}
+
+function handleAttStatusChange() {
+  const sel = document.getElementById("att-status");
+  const pts = sel.options[sel.selectedIndex].getAttribute("data-points");
+  if (pts !== null) document.getElementById("att-points").value = pts;
+}
+
+async function handleAttendanceSubmit(event) {
+  event.preventDefault();
+  const studentId = document.getElementById("att-student-id-hidden").value;
+  if (!studentId) { showToast("Silakan pilih siswa dari daftar hasil pencarian!"); return; }
+  const student = students.find(s => String(s.id) === String(studentId));
+  if (!student) return;
+
+  const date = document.getElementById("att-date").value || getTodayISO();
+  const status = document.getElementById("att-status").value;
+  const points = parseInt(document.getElementById("att-points").value, 10) || 0;
+  const note = document.getElementById("att-note").value.trim() || "-";
+  const idKehadiran = "ATT-" + Date.now();
+  const kelasStr = `${student.kelas} ${getJurusanMeta(student.jurusan).code} (${student.subkelas || "1"})`;
+
+  // 1. Simpan ke Sheet Log_Kehadiran
+  await apiPost(API_URLS.LOG_KEHADIRAN, {
+    action: "create",
+    data: {
+      ID_KEHADIRAN: idKehadiran,
+      TANGGAL: date,
+      NIS: student.id,
+      NAMA_SISWA: student.nama,
+      KELAS: kelasStr,
+      STATUS_KEHADIRAN: status
+    }
+  });
+
+  attendanceRecords.unshift({
+    id: idKehadiran, studentId: student.id, studentName: student.nama, jurusan: student.jurusan,
+    kelas: student.kelas, subkelas: student.subkelas || "1", date, status, points, note
+  });
+  saveAttToStorage();
+
+  document.getElementById("att-note").value = "";
+  document.getElementById("att-student-input").value = "";
+  document.getElementById("att-student-id-hidden").value = "";
+  await renderAttendanceTab(true);
+  addHistoryLog("POIN KEHADIRAN", `Mencatat kehadiran "${status}" untuk ${student.nama} (${points > 0 ? "+" + points : points} poin)`);
+  showToast(`Catatan kehadiran "${status}" untuk "${student.nama}" disimpan!`);
+}
+
+function deleteAttendanceRecord(recordId) {
+  const target = attendanceRecords.find(r => String(r.id) === String(recordId));
+  if (!target) return;
+  openActionConfirmModal("Hapus Log Kehadiran", `Hapus catatan kehadiran "${target.status}" untuk "${target.studentName}" tanggal ${target.date}?`, async () => {
+    await apiPost(API_URLS.LOG_KEHADIRAN, { action: "delete", id: recordId });
+    attendanceRecords = attendanceRecords.filter(r => String(r.id) !== String(recordId));
+    saveAttToStorage();
+    await renderAttendanceTab(true);
+    addHistoryLog("HAPUS POIN KEHADIRAN", `Menghapus log kehadiran ${target.studentName}`);
+    showToast("Log kehadiran dihapus!");
+  }, true);
+}
+
+function openResetAttModal() {
+  if (attendanceRecords.length === 0) return;
+  openActionConfirmModal("Reset Semua Log Kehadiran", "Seluruh catatan ketidakhadiran/reward akan dihapus dan skor kembali ke 100. Lanjutkan?", async () => {
+    for (const r of attendanceRecords) await apiPost(API_URLS.LOG_KEHADIRAN, { action: "delete", id: r.id });
+    attendanceRecords = [];
+    saveAttToStorage();
+    await renderAttendanceTab(true);
+    addHistoryLog("RESET POIN KEHADIRAN", "Mengosongkan seluruh log kehadiran siswa");
+    showToast("Semua log kehadiran telah direset!");
+  }, true);
+}
+
+async function renderAttendanceTab(syncRekap = false) {
+  const BASE_SCORE = 100;
+  const studentMap = new Map();
+  students.forEach(s => {
+    studentMap.set(String(s.id), { id: s.id, nama: s.nama, jurusan: s.jurusan, kelas: s.kelas, subkelas: s.subkelas || "1", sakit: 0, izin: 0, alpa: 0, bolos: 0, score: BASE_SCORE });
+  });
+
+  let totalAlpaBolos = 0, totalSakitIzin = 0;
+  attendanceRecords.forEach(r => {
+    const key = String(r.studentId);
+    if (!studentMap.has(key)) studentMap.set(key, { id: r.studentId, nama: r.studentName, jurusan: r.jurusan, kelas: r.kelas, subkelas: r.subkelas || "1", sakit: 0, izin: 0, alpa: 0, bolos: 0, score: BASE_SCORE });
+    const entry = studentMap.get(key);
+    entry.score = Math.max(0, entry.score + (Number(r.points) || 0));
+    if (r.status === "Sakit") { entry.sakit++; totalSakitIzin++; }
+    else if (r.status === "Izin") { entry.izin++; totalSakitIzin++; }
+    else if (r.status === "Alpa") { entry.alpa++; totalAlpaBolos++; }
+    else if (r.status === "Bolos") { entry.bolos++; totalAlpaBolos++; }
+  });
+
+  const recapList = Array.from(studentMap.values()).sort((a, b) => a.score - b.score);
+
+  // Sinkronkan ke Sheet Rekap_Kehadiran saat ada perubahan data
+  if (syncRekap) {
+    for (const item of recapList) {
+      const kelasStr = `${item.kelas} ${getJurusanMeta(item.jurusan).code} (${item.subkelas})`;
+      const payload = {
+        NIS: item.id, NAMA_SISWA: item.nama, KELAS: kelasStr,
+        TOTAL_SAKIT: item.sakit, TOTAL_IZIN: item.izin, TOTAL_ALPA: item.alpa,
+        TOTAL_BOLOS: item.bolos, SKOR_KEHADIRAN: item.score
+      };
+      const upd = await apiPost(API_URLS.REKAP_KEHADIRAN, { action: "update", id: item.id, data: payload });
+      if (upd && !upd.success) await apiPost(API_URLS.REKAP_KEHADIRAN, { action: "create", data: payload });
+    }
+  }
+
+  document.getElementById("att-stat-avg").innerText = recapList.length ? Math.round(recapList.reduce((a, b) => a + b.score, 0) / recapList.length) : 100;
+  document.getElementById("att-stat-full").innerText = recapList.filter(i => i.score >= 100).length;
+  document.getElementById("att-stat-alpa").innerText = totalAlpaBolos;
+  document.getElementById("att-stat-sakit-izin").innerText = totalSakitIzin;
+
+  const qRecap = document.getElementById("att-recap-search").value.trim().toLowerCase();
+  const filteredRecap = recapList.filter(i => !qRecap || i.nama.toLowerCase().includes(qRecap) || String(i.id).toLowerCase().includes(qRecap));
+
+  document.getElementById("att-recap-table-body").innerHTML = filteredRecap.length ? filteredRecap.map(item => {
+    const meta = getJurusanMeta(item.jurusan);
+    let badge = `<span class="px-2.5 py-0.5 rounded-full bg-emeraldAdmin-100 text-emeraldAdmin-700 font-bold text-[10px]">Sangat Baik</span>`;
+    let color = "text-emeraldAdmin-700";
+    if (item.score < 70) { badge = `<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white font-bold text-[10px]">Perlu Pembinaan</span>`; color = "text-red-600"; }
+    else if (item.score < 85) { badge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold text-[10px]">Cukup</span>`; color = "text-amber-600"; }
+    else if (item.score < 95) { badge = `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px]">Baik</span>`; color = "text-blue-700"; }
+
+    return `<tr class="hover:bg-slate-50/80 transition">
+      <td class="p-3.5 font-mono text-slate-600 font-semibold">${escHtml(item.id)}</td>
+      <td class="p-3.5 font-bold text-slate-800">${escHtml(item.nama)}</td>
+      <td class="p-3.5 text-slate-600">${escHtml(item.kelas)} ${escHtml(meta.code)} (${escHtml(item.subkelas)})</td>
+      <td class="p-3.5 text-center"><span class="inline-flex items-center gap-1 text-[11px] font-semibold">
+        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">S:${item.sakit}</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">I:${item.izin}</span>
+        <span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700">A:${item.alpa + item.bolos}</span>
+      </span></td>
+      <td class="p-3.5 text-center font-extrabold ${color}">${item.score}</td>
+      <td class="p-3.5 text-right">${badge}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="6" class="p-8 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+
+  const qLog = document.getElementById("att-log-search").value.trim().toLowerCase();
+  const filteredLogs = attendanceRecords.filter(r => !qLog || r.studentName.toLowerCase().includes(qLog) || String(r.studentId).toLowerCase().includes(qLog) || r.status.toLowerCase().includes(qLog));
+
+  document.getElementById("att-log-table-body").innerHTML = filteredLogs.length ? filteredLogs.map(r => {
+    const meta = getJurusanMeta(r.jurusan);
+    const pts = Number(r.points) || 0;
+    return `<tr class="hover:bg-slate-50/80 transition">
+      <td class="p-3.5 text-slate-600 font-medium">${escHtml(r.date)}</td>
+      <td class="p-3.5 font-mono text-slate-600 font-semibold">${escHtml(r.studentId)}</td>
+      <td class="p-3.5 font-bold text-slate-800">${escHtml(r.studentName)}</td>
+      <td class="p-3.5 text-slate-600">${escHtml(r.kelas)} ${escHtml(meta.code)} (${escHtml(r.subkelas)})</td>
+      <td class="p-3.5"><span class="px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-slate-100 text-slate-700">${escHtml(r.status)}</span></td>
+      <td class="p-3.5 text-center"><span class="px-2 py-0.5 rounded-md font-bold ${pts > 0 ? "bg-emeraldAdmin-100 text-emeraldAdmin-700" : "bg-red-100 text-red-700"}">${pts > 0 ? "+" + pts : pts}</span></td>
+      <td class="p-3.5 text-slate-600 max-w-xs truncate">${escHtml(r.note)}</td>
+      <td class="p-3.5 text-right">
+        <button onclick="deleteAttendanceRecord('${escHtml(r.id)}')" class="p-1.5 bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 rounded-lg transition cursor-pointer">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada riwayat log kehadiran yang tercatat.</td></tr>`;
+
+  lucide.createIcons();
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  renderAppShell("poin-kehadiran", "Poin Kehadiran", "Manajemen skor kehadiran dan rekap absensi harian");
+  loadFromStorage();
+  updateTopbarTotal();
+  document.getElementById("att-date").value = getTodayISO();
+  renderAttendanceTab(false);
+  await syncAllFromSheets();
+  updateTopbarTotal();
+  renderAttendanceTab(false);
+});
+</script>
+</body>
+</html>
