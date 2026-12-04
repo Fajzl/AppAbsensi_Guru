@@ -1,116 +1,32 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Riwayat Aktivitas - Admin Data Siswa SMK Maestro</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://unpkg.com/lucide@latest"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        fontFamily: { sans: ['"Plus Jakarta Sans"', '"Inter"', "sans-serif"] },
-        colors: { emeraldAdmin: { 50: "#F4F8F5", 100: "#E8F5E9", 200: "#C8E6C9", 500: "#4CAF50", 600: "#2E7D32", 700: "#1B5E20", 800: "#144a18" } }
-      }
-    }
-  };
-</script>
-<style>.nav-link.active { background: #E8F5E9; color: #1B5E20; font-weight: 700; }</style>
-</head>
-<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen w-full flex">
-<div id="sidebar-slot"></div>
-<div class="flex-1 flex flex-col min-w-0 min-h-screen">
-  <div id="topbar-slot"></div>
-  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
-    <section id="tab-history" class="w-full max-w-3xl mx-auto space-y-4">
-      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div class="flex items-center gap-2 text-slate-800">
-            <i data-lucide="history" class="w-5 h-5 text-amber-600"></i>
-            <h2 class="font-bold text-base">Riwayat Aktivitas Admin</h2>
+<section id="page-riwayat-aktivitas" data-page="riwayat-aktivitas" class="page hidden">
+        <!-- TAB 5: RIWAYAT AKTIVITAS -->
+        <section
+          id="tab-history"
+          class="w-full max-w-3xl mx-auto space-y-4"
+        >
+          <div
+            class="bg-white p-5 sm:p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-4"
+          >
+            <div
+              class="flex items-center justify-between border-b border-slate-100 pb-3"
+            >
+              <div class="flex items-center gap-2 text-slate-800">
+                <i data-lucide="history" class="w-5 h-5 text-amber-600"></i>
+                <h2 class="font-bold text-base">Riwayat Aktivitas Admin</h2>
+              </div>
+              <button
+                onclick="clearHistory()"
+                class="text-xs bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                <span>Bersihkan Riwayat</span>
+              </button>
+            </div>
+
+            <div
+              id="history-list-container"
+              class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1"
+            ></div>
           </div>
-          <button onclick="clearHistory()" class="text-xs bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="trash" class="w-3.5 h-3.5"></i><span>Bersihkan Riwayat</span>
-          </button>
-        </div>
-        <div id="history-list-container" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<div id="action-confirm-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-[100] flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
-    <div class="flex items-center gap-3 text-red-600">
-      <div id="action-confirm-icon-wrap" class="bg-red-100 p-2.5 rounded-2xl"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
-      <h3 id="action-confirm-title" class="font-bold text-lg">Konfirmasi</h3>
-    </div>
-    <p id="action-confirm-desc" class="text-xs text-slate-600 leading-relaxed"></p>
-    <div id="action-confirm-input-wrap" class="hidden">
-      <label class="block text-xs font-bold text-slate-700 mb-1.5">Ketik <span class="text-red-600">HAPUS</span> di bawah ini:</label>
-      <input type="text" id="action-confirm-input" oninput="validateActionPhrase()" placeholder="Ketik HAPUS" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold tracking-wider uppercase" />
-    </div>
-    <div class="flex gap-2.5 pt-2">
-      <button type="button" onclick="closeActionConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl cursor-pointer">Batal</button>
-      <button type="button" id="action-confirm-btn" onclick="executeActionConfirm()" class="flex-1 py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-xs rounded-xl cursor-pointer">Ya, Lanjutkan</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="hidden fixed bottom-6 right-6 z-[120] bg-emeraldAdmin-700 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all">
-  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i><span id="toast-message">Berhasil!</span>
-</div>
-
-<script src="shared.js"></script>
-<script>
-function renderHistoryList() {
-  const container = document.getElementById("history-list-container");
-  if (historyLogs.length === 0) {
-    container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs"><i data-lucide="info" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>Belum ada riwayat aktivitas yang tercatat.</div>`;
-    lucide.createIcons();
-    return;
-  }
-  container.innerHTML = historyLogs.map(log => `
-    <div class="p-3.5 bg-slate-50 border border-slate-200/70 rounded-xl flex items-start justify-between gap-3">
-      <div class="space-y-0.5">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 bg-emeraldAdmin-100 text-emeraldAdmin-700 font-bold text-[10px] rounded-md">${escHtml(log.action)}</span>
-          <span class="text-xs font-bold text-slate-800">${escHtml(log.desc)}</span>
-        </div>
-        <p class="text-[11px] text-slate-400">${escHtml(log.time)}</p>
-      </div>
-    </div>`).join("");
-  lucide.createIcons();
-}
-
-function clearHistory() {
-  openActionConfirmModal(
-    "Bersihkan Riwayat",
-    "Apakah Anda yakin ingin menghapus seluruh riwayat aktivitas?",
-    async function () {
-      for (const item of historyLogs) {
-        if (item.id) await apiPost(API_URLS.RIWAYAT, { action: "delete", id: item.id });
-      }
-      historyLogs = [];
-      saveHistoryToStorage();
-      renderHistoryList();
-      showToast("Riwayat aktivitas dibersihkan!");
-    },
-    true
-  );
-}
-
-window.addEventListener("DOMContentLoaded", async () => {
-  renderAppShell("riwayat-aktivitas", "Riwayat Aktivitas", "Data Siswa › Catatan log perubahan database");
-  loadFromStorage();
-  updateTopbarTotal();
-  renderHistoryList();
-  await syncAllFromSheets();
-  updateTopbarTotal();
-  renderHistoryList();
-});
-</script>
-</body>
-</html>
+        </section>
+      </section>
