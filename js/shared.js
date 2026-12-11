@@ -7,7 +7,7 @@ const STORAGE_KEYS = {
 };
 
 const JURUSAN_LIST = [
-  { name: "Manejemen Perkantoran", code: "MP", aliases: ["manajemen perkantoran", "mp", "otkp", "mplb"] },
+  { name: "Manejemen Perkantoran", code: "MP", aliases: ["manejemen perkantoran", "mp", "otkp", "mplb"] },
   { name: "Akutansi", code: "AKT", aliases: ["akuntansi", "akt", "ak", "akl"] },
   { name: "Teknik komputer dan jaringan", code: "TKJ", aliases: ["tkj", "teknik komputer jaringan"] },
   { name: "Rekayasa Perangkat Lunak", code: "RPL", aliases: ["rpl"] },
@@ -216,7 +216,7 @@ const PAGE_META = {
   "hapus-siswa": ["Hapus Siswa (Personal)", "Data Siswa › Hapus satu siswa yang pindah / keluar"],
   "riwayat-aktivitas": ["Riwayat Aktivitas", "Data Siswa › Catatan log perubahan database"],
   "poin-keterlambatan": ["Poin Keterlambatan", ""],
-  "poin-kehadiran": ["Poin Kehadiran", "Manajemen skor kehadiran dan rekap absensi harian"],
+  "poin-kehadiran": ["Poin Kehadiran", "Manejemen skor kehadiran dan rekap absensi harian"],
 };
 const DATA_SISWA_PAGES = ["input-data", "kenaikan-kelas", "hapus-angkatan", "hapus-siswa", "riwayat-aktivitas"];
 let currentPage = "dashboard";
